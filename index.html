@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ludo Game - React</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        #root {
+            width: 100%;
+        }
+
+        .game-wrapper {
+            display: flex;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            flex: 1;
+            min-width: 400px;
+        }
+
+        .game-title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .board {
+            width: 100%;
+            max-width: 700px;
+            height: 700px;
+            margin: 0 auto 30px;
+            background: linear-gradient(135deg, #fff9e6 0%, #ffeccc 100%);
+            border: 8px solid #333;
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .board-square {
+            position: absolute;
+            border: 1px solid #999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .piece {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: absolute;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+
+        .piece:hover {
+            transform: scale(1.15);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .piece.red {
+            background-color: #e74c3c;
+        }
+
+        .piece.yellow {
+            background-color: #f1c40f;
+            color: #333;
+        }
+
+        .piece.blue {
+            background-color: #3498db;
+        }
+
+        .piece.green {
+            background-color: #27ae60;
+        }
+
+        .piece.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .home-area {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.3);
+            border: 3px dashed #999;
+            border-radius: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 5px;
+        }
+
+        .home-piece {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 2px solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: white;
+            position: relative;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .home-piece.red {
+            background-color: #e74c3c;
+        }
+
+        .home-piece.yellow {
+            background-color: #f1c40f;
+            color: #333;
+        }
+
+        .home-piece.blue {
+            background-color: #3498db;
+        }
+
+        .home-piece.green {
+            background-color: #27ae60;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px 20px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-roll {
+            background-color: #e74c3c;
+            color: white;
+            font-size: 1.1em;
+            padding: 15px 30px;
+        }
+
+        .btn-roll:hover:not(:disabled) {
+            background-color: #c0392b;
+            transform: scale(1.05);
+        }
+
+        .btn-roll:disabled {
+            background-color: #bbb;
+            cursor: not-allowed;
+        }
+
+        .btn-reset {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background-color: #2980b9;
+            transform: scale(1.05);
+        }
+
+        .btn-start {
+            background-color: #27ae60;
+            color: white;
+            font-size: 1.1em;
+            padding: 15px 25px;
+        }
+
+        .btn-start:hover {
+            background-color: #229954;
+            transform: scale(1.05);
+        }
+
+        .info-panel {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .dice-display {
+            font-size: 2.5em;
+            color: #e74c3c;
+            font-weight: bold;
+            margin: 15px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .current-player {
+            font-size: 1.3em;
+            color: #333;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .player-name {
+            font-size: 1.5em;
+            padding: 10px;
+            border-radius: 5px;
+            display: inline-block;
+            color: white;
+            margin-top: 5px;
+        }
+
+        .player-name.red {
+            background-color: #e74c3c;
+        }
+
+        .player-name.yellow {
+            background-color: #f1c40f;
+            color: #333;
+        }
+
+        .player-name.blue {
+            background-color: #3498db;
+        }
+
+        .player-name.green {
+            background-color: #27ae60;
+        }
+
+        .players-status {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .player-card {
+            padding: 12px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            text-align: center;
+            font-size: 0.9em;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+        }
+
+        .player-card.red {
+            background-color: #e74c3c;
+        }
+
+        .player-card.yellow {
+            background-color: #f1c40f;
+            color: #333;
+        }
+
+        .player-card.blue {
+            background-color: #3498db;
+        }
+
+        .player-card.green {
+            background-color: #27ae60;
+        }
+
+        .player-card.active {
+            border-color: #000;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            transform: scale(1.1);
+        }
+
+        .game-over {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            text-align: center;
+            display: none;
+            animation: popIn 0.5s ease-out;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 0;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .game-over.show {
+            display: block;
+        }
+
+        .game-over h1 {
+            color: #27ae60;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        .game-over p {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        .menu-container {
+            max-width: 600px;
+            margin: 50px auto;
+        }
+
+        .rules {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: left;
+            font-size: 0.95em;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .rules h3 {
+            color: #e74c3c;
+            margin-bottom: 10px;
+        }
+
+        .rules ul {
+            margin-left: 20px;
+        }
+
+        .rules li {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Convert board position to pixel coordinates
+        const getPositionCoords = (position, size = 700) => {
+            const squareSize = size / 14;
+            const positions = [];
+            
+            // Generated coordinates mapping for positions on board
+            const basePositions = {
+                1: [7*squareSize, 10*squareSize],
+                2: [7*squareSize, 9*squareSize],
+                3: [7*squareSize, 8*squareSize],
+                4: [7*squareSize, 7*squareSize],
+                5: [7*squareSize, 6*squareSize],
+                6: [7*squareSize, 5*squareSize],
+                7: [6*squareSize, 5*squareSize],
+                8: [5*squareSize, 5*squareSize],
+                9: [4*squareSize, 5*squareSize],
+                10: [3*squareSize, 5*squareSize],
+                11: [2*squareSize, 5*squareSize],
+                12: [1*squareSize, 5*squareSize],
+                13: [0*squareSize, 5*squareSize],
+                14: [0*squareSize, 4*squareSize],
+                15: [0*squareSize, 3*squareSize],
+            };
+
+            if (basePositions[position]) {
+                return basePositions[position];
+            }
+            return [7*squareSize, 10*squareSize];
+        };
+
+        function LudoGame() {
+            const [gameState, setGameState] = useState('menu');
+            const [players, setPlayers] = useState([]);
+            const [currentPlayer, setCurrentPlayer] = useState(0);
+            const [diceValue, setDiceValue] = useState(0);
+            const [positions, setPositions] = useState({});
+            const [winner, setWinner] = useState(null);
+            const [gameOver, setGameOver] = useState(false);
+            const [selectedPiece, setSelectedPiece] = useState(null);
+
+            const colors = ['red', 'yellow', 'blue', 'green'];
+            const colorNames = {
+                red: 'Red',
+                yellow: 'Yellow',
+                blue: 'Blue',
+                green: 'Green'
+            };
+
+            const startGame = (numPlayers) => {
+                const activePlayers = colors.slice(0, numPlayers).map((color, index) => ({
+                    id: index,
+                    color: color,
+                    name: colorNames[color]
+                }));
+                setPlayers(activePlayers);
+                setGameState('playing');
+                setCurrentPlayer(0);
+                setDiceValue(0);
+                setGameOver(false);
+                setWinner(null);
+
+                const newPositions = {};
+                activePlayers.forEach(player => {
+                    newPositions[player.color] = [-1, -1, -1, -1]; // -1 means at home
+                });
+                setPositions(newPositions);
+            };
+
+            const rollDice = () => {
+                if (gameOver || diceValue > 0) return;
+                const dice = Math.floor(Math.random() * 6) + 1;
+                setDiceValue(dice);
+                setSelectedPiece(null);
+            };
+
+            const movePiece = (pieceIndex) => {
+                if (gameState !== 'playing' || diceValue === 0) return;
+                if (players[currentPlayer].color !== players[currentPlayer].color) return;
+
+                const currentColor = players[currentPlayer].color;
+                const newPositions = JSON.parse(JSON.stringify(positions));
+                
+                let currentPos = newPositions[currentColor][pieceIndex];
+                
+                // Check if piece is at home
+                if (currentPos === -1) {
+                    if (diceValue === 6) {
+                        newPositions[currentColor][pieceIndex] = 1;
+                    } else {
+                        return; // Can only move from home with 6
+                    }
+                } else {
+                    newPositions[currentColor][pieceIndex] = currentPos + diceValue;
+                }
+
+                // Check if piece reaches home (position 52 = finished)
+                if (newPositions[currentColor][pieceIndex] > 52) {
+                    newPositions[currentColor][pieceIndex] = 52;
+                }
+
+                setPositions(newPositions);
+
+                // Check if player won
+                const allFinished = newPositions[currentColor].every(pos => pos === 52);
+                if (allFinished) {
+                    setWinner(players[currentPlayer]);
+                    setGameOver(true);
+                    return;
+                }
+
+                // Move to next player
+                setCurrentPlayer((prev) => (prev + 1) % players.length);
+                setDiceValue(0);
+                setSelectedPiece(null);
+            };
+
+            const resetGame = () => {
+                setGameState('menu');
+                setPlayers([]);
+                setCurrentPlayer(0);
+                setDiceValue(0);
+                setPositions({});
+                setWinner(null);
+                setGameOver(false);
+                setSelectedPiece(null);
+            };
+
+            if (gameState === 'menu') {
+                return (
+                    <div className="menu-container">
+                        <div className="game-container">
+                            <h1 className="game-title">🎲 LUDO GAME</h1>
+                            <div className="info-panel">
+                                <p style={{ fontSize: '1.2em', marginBottom: '30px' }}>
+                                    Select number of players to start the game
+                                </p>
+                                <div className="controls">
+                                    <button className="btn-start" onClick={() => startGame(2)}>
+                                        2 Players
+                                    </button>
+                                    <button className="btn-start" onClick={() => startGame(3)}>
+                                        3 Players
+                                    </button>
+                                    <button className="btn-start" onClick={() => startGame(4)}>
+                                        4 Players
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="rules">
+                                <h3>📋 How to Play:</h3>
+                                <ul>
+                                    <li>Click <strong>Roll the Dice</strong> to roll for your turn</li>
+                                    <li>Roll a <strong>6</strong> to bring a piece from home onto the board</li>
+                                    <li>Click on a piece to move it by the number shown on the dice</li>
+                                    <li>First player to get all 4 pieces to position 52 wins!</li>
+                                    <li>Players take turns rolling and moving</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="game-wrapper">
+                    <div className="game-container">
+                        <h1 className="game-title">🎲 LUDO GAME</h1>
+
+                        <div className="info-panel">
+                            <div className="current-player">
+                                Current Turn:
+                                <div className={`player-name ${players[currentPlayer]?.color}`}>
+                                    {players[currentPlayer]?.name} Player
+                                </div>
+                            </div>
+                            
+                            <div className="dice-display">
+                                🎲 {diceValue > 0 ? diceValue : '?'}
+                            </div>
+
+                            <div className="controls">
+                                <button 
+                                    className="btn-roll" 
+                                    onClick={rollDice}
+                                    disabled={diceValue > 0}
+                                >
+                                    🎲 ROLL DICE
+                                </button>
+                                <button className="btn-reset" onClick={resetGame}>
+                                    🔄 NEW GAME
+                                </button>
+                            </div>
+
+                            <div style={{ fontSize: '0.9em', color: '#666', marginTop: '10px' }}>
+                                {diceValue > 0 ? `Click on a piece to move it ${diceValue} steps` : 'Roll the dice to start'}
+                            </div>
+                        </div>
+
+                        <div className="board">
+                            {/* Render pieces from home area */}
+                            {players.map(player => (
+                                <div key={`home-${player.color}`}>
+                                    {player.color === 'red' && (
+                                        <div className="home-area" style={{ top: '10px', left: '10px' }}>
+                                            {[0, 1, 2, 3].map(pieceIdx => {
+                                                const pos = positions[player.color]?.[pieceIdx];
+                                                if (pos === -1) {
+                                                    return (
+                                                        <div
+                                                            key={pieceIdx}
+                                                            className={`home-piece ${player.color}`}
+                                                            onClick={() => movePiece(pieceIdx)}
+                                                            style={{ cursor: diceValue > 0 ? 'pointer' : 'default' }}
+                                                        >
+                                                            {pieceIdx + 1}
+                                                        </div>
+                                                    );
+                                                }
+                                                return null;
+                                            })}
+                                        </div>
+                                    )}
+                                    {player.color === 'yellow' && (
+                                        <div className="home-area" style={{ top: '10px', right: '10px' }}>
+                                            {[0, 1, 2, 3].map(pieceIdx => {
+                                                const pos = positions[player.color]?.[pieceIdx];
+                                                if (pos === -1) {
+                                                    return (
+                                                        <div
+                                                            key={pieceIdx}
+                                                            className={`home-piece ${player.color}`}
+                                                            onClick={() => movePiece(pieceIdx)}
+                                                            style={{ cursor: diceValue > 0 ? 'pointer' : 'default' }}
+                                                        >
+                                                            {pieceIdx + 1}
+                                                        </div>
+                                                    );
+                                                }
+                                                return null;
+                                            })}
+                                        </div>
+                                    )}
+                                    {player.color === 'blue' && (
+                                        <div className="home-area" style={{ bottom: '10px', left: '10px' }}>
+                                            {[0, 1, 2, 3].map(pieceIdx => {
+                                                const pos = positions[player.color]?.[pieceIdx];
+                                                if (pos === -1) {
+                                                    return (
+                                                        <div
+                                                            key={pieceIdx}
+                                                            className={`home-piece ${player.color}`}
+                                                            onClick={() => movePiece(pieceIdx)}
+                                                            style={{ cursor: diceValue > 0 ? 'pointer' : 'default' }}
+                                                        >
+                                                            {pieceIdx + 1}
+                                                        </div>
+                                                    );
+                                                }
+                                                return null;
+                                            })}
+                                        </div>
+                                    )}
+                                    {player.color === 'green' && (
+                                        <div className="home-area" style={{ bottom: '10px', right: '10px' }}>
+                                            {[0, 1, 2, 3].map(pieceIdx => {
+                                                const pos = positions[player.color]?.[pieceIdx];
+                                                if (pos === -1) {
+                                                    return (
+                                                        <div
+                                                            key={pieceIdx}
+                                                            className={`home-piece ${player.color}`}
+                                                            onClick={() => movePiece(pieceIdx)}
+                                                            style={{ cursor: diceValue > 0 ? 'pointer' : 'default' }}
+                                                        >
+                                                            {pieceIdx + 1}
+                                                        </div>
+                                                    );
+                                                }
+                                                return null;
+                                            })}
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+
+                            {/* Render pieces on board */}
+                            {players.map(player => (
+                                <div key={player.color}>
+                                    {[0, 1, 2, 3].map((pieceIdx) => {
+                                        const pos = positions[player.color]?.[pieceIdx];
+                                        if (pos && pos > 0 && pos <= 52) {
+                                            const isAlternate = (pieceIdx % 2 === 1);
+                                            const offset = isAlternate ? 25 : -25;
+                                            const baseCoords = getPositionCoords(Math.min(pos, 15));
+                                            return (
+                                                <div
+                                                    key={`piece-${player.color}-${pieceIdx}`}
+                                                    className={`piece ${player.color} ${players[currentPlayer].color !== player.color ? 'disabled' : ''}`}
+                                                    onClick={() => {
+                                                        if (diceValue > 0 && players[currentPlayer].color === player.color) {
+                                                            movePiece(pieceIdx);
+                                                        }
+                                                    }}
+                                                    style={{
+                                                        left: `calc(${baseCoords[0]}px + ${offset}px)`,
+                                                        top: `calc(${baseCoords[1]}px + ${offset}px)`,
+                                                        cursor: diceValue > 0 && players[currentPlayer].color === player.color ? 'pointer' : 'default'
+                                                    }}
+                                                    title={`${player.name} - Piece ${pieceIdx + 1} (Position: ${pos})`}
+                                                >
+                                                    {pieceIdx + 1}
+                                                </div>
+                                            );
+                                        }
+                                        return null;
+                                    })}
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="players-status">
+                            {players.map((player, idx) => (
+                                <div
+                                    key={player.id}
+                                    className={`player-card ${player.color} ${idx === currentPlayer ? 'active' : ''}`}
+                                >
+                                    <div style={{ fontSize: '1.1em' }}>{player.name}</div>
+                                    <div style={{ fontSize: '0.85em', marginTop: '5px' }}>
+                                        Finished: {positions[player.color]?.filter(p => p === 52).length || 0}/4
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<LudoGame />);
+    </script>
+</body>
+</html>
